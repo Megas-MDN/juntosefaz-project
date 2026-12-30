@@ -101,7 +101,7 @@ export function OrderPage({ admin = false }: { admin?: boolean }) {
       <div className="row heading"><h1>Pedido {order.id.slice(0, 8)}</h1><OrderBadge status={order.status} /></div>
       <p className="muted">{formatDate(order.createdAt)}{order.customerEmail && ` · ${order.customerEmail}`}</p>
       {error && <ErrorBox error={error} retry={() => void refetch()} />}
-      <div className="split">
+      <div className="split payment-first">
         <div>
           <h2>Itens</h2>
           <ul className="lines">
