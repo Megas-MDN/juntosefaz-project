@@ -1,0 +1,58 @@
+name: livraria
+
+x-api: &api
+  build:
+    context: .
+    dockerfile: apps/api/Dockerfile
+  image: livraria-api
+  env_file: .env
+  environment: &api-env
+    DATABASE_URL: postgres://livraria:livraria@db:5432/livraria
+
+services:
+  db:
+    image: postgres:18-alpine
+    environment:
+      POSTGRES_USER: livraria
+      POSTGRES_PASSWORD: livraria
+      POSTGRES_DB: livraria
+    ports: ["127.0.0.1:5432:5432"]
+    volumes: ["db-data:/var/lib/postgresql"]
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U livraria -d livraria"]
+      interval: 2s
+      timeout: 3s
+      retries: 20
+
+  migrate:
+    <<: *api
+    command: sh -c "node dist/db/migrate.js && node dist/db/seed.js"
+    depends_on:
+      db: { condition: service_healthy }
+
+  api:
+    <<: *api
+    ports: ["127.0.0.1:3000:3000"]
+    depends_on:
+      migrate: { condition: service_completed_successfully }
+    healthcheck:
+      test: ["CMD", "wget", "-qO-", "http://127.0.0.1:3000/api/v1/health"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+    restart: unless-stopped
+
+  web:
+    build:
+      context: .
+      dockerfile: apps/web/Dockerfile
+    image: livraria-web
+    environment:
+      SITE_ADDRESS: ":80"
+    ports: ["127.0.0.1:5173:80"]
+    depends_on:
+      api: { condition: service_healthy }
+    restart: unless-stopped
+
+volumes:
+  db-data:
