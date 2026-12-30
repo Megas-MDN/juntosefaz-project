@@ -19,3 +19,8 @@
 		file_server
 	}
 }
+
+# Endereço anterior, mantido para não quebrar links já enviados.
+{$LEGACY_ADDRESS} {
+	redir https://{$SITE_ADDRESS}{uri} permanent
+}

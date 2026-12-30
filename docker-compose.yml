@@ -49,6 +49,7 @@ services:
     image: livraria-web
     environment:
       SITE_ADDRESS: ":80"
+      LEGACY_ADDRESS: http://legacy.invalid
     ports: ["127.0.0.1:5173:80"]
     depends_on:
       api: { condition: service_healthy }

@@ -10,6 +10,7 @@ aws ssm get-parameters-by-path --path /livraria/prod --with-decryption --region 
   --query 'Parameters[].[Name,Value]' --output text >params
 get() { awk -F'\t' -v n="/livraria/prod/$1" '$1 == n { print $2 }' params; }
 SITE_ADDRESS=$(get SITE_ADDRESS)
+LEGACY_ADDRESS=$(get LEGACY_ADDRESS)
 {
   echo NODE_ENV=production
   echo PORT=3000
@@ -20,7 +21,7 @@ SITE_ADDRESS=$(get SITE_ADDRESS)
   done
 } >.env
 rm params
-export AWS_REGION REGISTRY SITE_ADDRESS TAG
+export AWS_REGION REGISTRY SITE_ADDRESS LEGACY_ADDRESS TAG
 
 aws ecr get-login-password --region "$AWS_REGION" | docker login --username AWS --password-stdin "$REGISTRY" >/dev/null 2>&1
 start() { docker compose --progress quiet up -d --wait --wait-timeout 90 api web; }

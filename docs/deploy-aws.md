@@ -50,6 +50,8 @@ aws ssm put-parameter --profile livraria --region us-east-2 --overwrite \
 infra/aws/deploy.sh
 ```
 
+Para redirecionar o endereço antigo, grave-o antes do deploy no parâmetro opcional `/livraria/prod/LEGACY_ADDRESS`.
+
 ## O que o deploy faz
 
 1. Gera as imagens e envia ao ECR com o SHA do commit.

@@ -35,6 +35,7 @@ services:
     image: ${REGISTRY}/livraria-web:${TAG}
     environment:
       SITE_ADDRESS: ${SITE_ADDRESS}
+      LEGACY_ADDRESS: ${LEGACY_ADDRESS:-http://legacy.invalid}
     ports: ["80:80", "443:443", "443:443/udp"]
     volumes: ["caddy-data:/data"]
     depends_on:
