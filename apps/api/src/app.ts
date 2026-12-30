@@ -3,6 +3,7 @@ import { sql } from 'drizzle-orm';
 import express, { Router } from 'express';
 import helmet from 'helmet';
 import type { Logger } from 'pino';
+import swaggerUi from 'swagger-ui-express';
 import type { Config } from './config.js';
 import type { Db } from './db/client.js';
 import { errorHandler, notFoundHandler, safeError } from './lib/errors.js';
@@ -18,6 +19,7 @@ import type { PaymentProvider } from './modules/payments/provider.js';
 import { adminPaymentRoutes } from './modules/payments/routes.js';
 import { createPaymentService } from './modules/payments/service.js';
 import { webhookRoutes } from './modules/webhooks/routes.js';
+import { openapi } from './openapi.js';
 
 interface Deps {
   config: Pick<Config, 'NODE_ENV' | 'APP_ORIGIN' | 'JWT_SECRET' | 'WEBHOOK_SECRET'>;
@@ -60,6 +62,10 @@ export function createApp({ config, db, logger, provider }: Deps) {
   api.use('/admin/orders', adminOrderRoutes(orders));
   api.use('/admin/payments', adminPaymentRoutes(payments));
 
+  app.get('/api/openapi.json', (_req, res) => {
+    res.json(openapi);
+  });
+  app.use('/api/docs', swaggerUi.serve, swaggerUi.setup(openapi));
   app.use('/api/v1', api);
   app.use(notFoundHandler, errorHandler);
   return app;
