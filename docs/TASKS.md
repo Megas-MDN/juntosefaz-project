@@ -40,7 +40,7 @@
 - [x] **T4.3** Checkout Pix. *Aceite: clique duplo não duplica; a tela avisa que o Pix é simulado.*
 - [x] **T4.4** Meus pedidos e detalhe. *Aceite: o status atualiza sem recarregar.*
 - [x] **T4.5** Admin de livros e pedidos
-- [ ] **T4.6** Carregamento, vazio, erro, celular e teclado. Feito: estados, compra em 375 px e cadastro de livro por teclado. Falta: percorrer a compra só com teclado. *Aceite: compra completa em 375 px e só com teclado.*
+- [x] **T4.6** Carregamento, vazio, erro, celular e teclado. *Aceite: compra completa em 375 px e só com teclado.*
 
 - [x] **T4.7** Contas de avaliação e acesso com um clique. *Aceite: o fluxo completo funciona sem digitar nada, e as contas não funcionam com `DEMO_MODE=false`.*
 
@@ -48,7 +48,7 @@
 - [ ] **T5.1** (escrita, aguardando a primeira execução no GitHub) CI com instalação, lint, tipos, testes e build. *Aceite: execução verde no GitHub.*
 - [x] **T5.2** E2E da compra com o gateway falso
 - [x] **T5.3** OpenAPI. *Aceite: todas as rotas documentadas e acessíveis em `/api/docs`.*
-- [ ] **T5.4** (escrito, falta o teste completo em outra máquina) README final. *Aceite: clone limpo sobe seguindo só o README.*
+- [x] **T5.4** README final. *Aceite: clone limpo sobe seguindo só o README.*
 - [x] **T5.5** Revisão dos ADRs contra o código
 
 ## T6. AWS
