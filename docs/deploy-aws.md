@@ -1,64 +1,79 @@
 # Deploy na AWS
 
-> Plano de implantação. Nenhum recurso foi criado ainda.
+A infraestrutura é criada por scripts com a AWS CLI, em [infra/aws](../infra/aws), na região `us-east-2`.
+
+| Script | Função |
+|---|---|
+| `provision.sh` | Cria os recursos; pode ser repetido sem duplicar |
+| `deploy.sh` | Publica o commit atual ou volta a uma versão anterior |
+| `destroy.sh` | Exclui tudo, inclusive o banco, após confirmação |
 
 ## Recursos
 
-Região `us-east-2`.
-
 | Recurso | Configuração | Motivo |
 |---|---|---|
-| EC2 `t3.small` | Amazon Linux 2023, Docker, IP elástico | Reaproveita o Compose |
-| RDS `db.t4g.micro` | PostgreSQL, uma zona, sem acesso público | Banco gerenciado |
-| ECR | Imagens marcadas com o SHA do commit | Publicação e rollback |
-| Parameter Store | Parâmetros `SecureString` padrão | Segredos fora do repositório |
-| CloudWatch | Logs com retenção de 7 dias e alarme de status da EC2 | Diagnóstico |
-| IAM | Uma role para a EC2 e outra para o GitHub via OIDC | Sem chaves permanentes |
+| EC2 `t3.small` | Amazon Linux 2023, Docker Compose, IP fixo, disco cifrado de 20 GB | Mesmas imagens do ambiente local |
+| RDS `db.t4g.micro` | PostgreSQL 18, uma zona, sem acesso público, cifrado, backup de 1 dia | Banco gerenciado |
+| ECR | Imagens imutáveis, marcadas com o SHA do commit | Publicação e rollback |
+| Parameter Store | Segredos em `SecureString`, sob `/livraria/prod` | Segredos fora do repositório |
+| CloudWatch | Logs por 7 dias e alarme de status da EC2 | Diagnóstico |
 
-O uso consome os créditos do plano Free. Não usar NAT Gateway nem Load Balancer, e confira os preços da região antes de criar os recursos.
+O custo estimado é de US$ 35 por mês, ou US$ 8 por semana, consumidos do crédito do plano Free. Parar a EC2 não basta para zerar o custo: discos e IP continuam cobrados, e o RDS religa após 7 dias. Use `destroy.sh`.
 
 ## Rede e acesso
 
-- EC2: entrada só nas portas 80 e 443. Administração pelo Session Manager, sem SSH.
-- RDS: porta 5432 aceita apenas o security group da EC2, com TLS e certificado validado.
-- Role da EC2: Session Manager, leitura do ECR, envio de logs e leitura de `/livraria/prod/*`.
-- Role do GitHub: restrita a este repositório e à branch principal; envia imagens e aciona o deploy.
+- EC2: entrada só nas portas 80 e 443. A administração usa o Systems Manager, sem SSH.
+- RDS: a porta 5432 aceita apenas o security group da EC2, com TLS e certificado validado.
+- A role da EC2 lê apenas as imagens e os segredos do projeto e grava logs.
+- Os contêineres não alcançam as credenciais da EC2, pois o serviço de metadados aceita um único salto.
 
-## Implantação inicial
+## Primeira implantação
 
-1. Confirmar plano Free, MFA no root e alerta de orçamento.
-2. Criar security groups, roles e repositórios ECR.
-3. Criar o RDS e aguardar ficar disponível.
-4. Cadastrar os segredos em `/livraria/prod/`: `DATABASE_URL`, `JWT_SECRET`, `WEBHOOK_SECRET`, `GATEWAY_TOKEN` e `SEED_ADMIN_PASSWORD`.
-5. Criar a EC2, associar o IP elástico e instalar Docker e Compose.
-6. Configurar o Caddy com `<ip-com-hifens>.sslip.io`.
-7. Publicar as imagens, migrar, executar o seed e subir os contêineres.
-8. Testar health check, login, compra e aprovação pela URL pública.
+Requisitos: AWS CLI 2.32 ou mais recente, Docker e uma conta com MFA.
 
-## Publicações seguintes
+```bash
+aws login --profile livraria --region us-east-2
+infra/aws/provision.sh   # cerca de 10 minutos
+infra/aws/deploy.sh      # exige Git sem alterações pendentes
+```
 
-1. O CI executa lint, tipos, testes e build.
-2. As imagens vão para o ECR com o SHA do commit.
-3. O GitHub Actions aciona o script de deploy pelo Systems Manager.
-4. A EC2 lê os segredos, executa as migrações e sobe a nova versão.
-5. Se o health check falhar, o script volta ao SHA anterior.
+O script gera os segredos e nunca os exibe. O endereço inicial é `<ip-com-hifens>.sslip.io`, e o Caddy obtém o certificado HTTPS.
 
-Há uma breve indisponibilidade na troca dos contêineres, aceitável para esta demonstração.
+## Domínio próprio
+
+1. Crie um registro `A` apontando para o IP fixo. Na Cloudflare, use "DNS only", para o Caddy emitir o certificado.
+2. Atualize o endereço e publique de novo:
+
+```bash
+aws ssm put-parameter --profile livraria --region us-east-2 --overwrite \
+  --name /livraria/prod/SITE_ADDRESS --type String --value livraria.exemplo.com
+infra/aws/deploy.sh
+```
+
+## O que o deploy faz
+
+1. Gera as imagens e envia ao ECR com o SHA do commit.
+2. Pelo Systems Manager, a EC2 lê os segredos, baixa as imagens e aplica as migrações.
+3. Sobe a nova versão e espera o health check.
+4. Se o health check falhar, volta à versão anterior.
+
+Há uma breve indisponibilidade na troca dos contêineres, aceitável para esta demonstração. A publicação automática pelo GitHub Actions, com OIDC, é a próxima evolução.
 
 ## Rollback
 
-A aplicação volta ao SHA anterior. O banco não é revertido automaticamente. Por isso, cada migração deve funcionar com a versão anterior do código: primeiro adicionar, depois migrar o uso e só então remover.
+Execute `infra/aws/deploy.sh <sha>` com uma versão já publicada. O banco não é revertido automaticamente. Por isso, cada migração deve funcionar com a versão anterior do código: primeiro adicionar, depois migrar o uso e só então remover.
 
 ## Backup
 
-Ativar os backups automáticos do RDS com a retenção permitida pelo plano e testar uma restauração antes de qualquer uso real.
+O RDS mantém backup automático de 1 dia. Antes de um uso real, aumente a retenção e teste uma restauração.
 
 ## Riscos
 
 - Uma única EC2 é um ponto único de falha.
-- O `sslip.io` é um serviço de terceiros e a emissão do certificado pode esbarrar em limites. Um domínio próprio resolve.
+- O `sslip.io` é um serviço de terceiros. Um domínio próprio remove essa dependência.
+- Com `DEMO_MODE=true`, qualquer visitante pode agir como administrador.
 - A conta fecha ao fim do plano Free ou dos créditos.
 
 ## Encerramento
 
-Após o processo seletivo, remover EC2, volume, IP elástico, RDS, snapshots, imagens e logs.
+Execute `infra/aws/destroy.sh` após o processo seletivo e confira o painel de cobrança.

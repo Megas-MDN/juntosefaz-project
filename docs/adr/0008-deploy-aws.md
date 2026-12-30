@@ -9,12 +9,13 @@ A vaga cita EC2, RDS, S3 e CloudWatch. A conta usa o plano Free, com crédito li
 
 ## Decisão
 
-Uma EC2 com Docker Compose e Caddy, RDS PostgreSQL privado, segredos no Parameter Store, imagens no ECR e logs no CloudWatch. O GitHub Actions publica via OIDC. Os detalhes estão no [plano de deploy](../deploy-aws.md).
+Uma EC2 com Docker Compose e Caddy, RDS PostgreSQL privado, segredos no Parameter Store, imagens no ECR e logs no CloudWatch. A publicação usa scripts com a AWS CLI e o Systems Manager; a automação pelo GitHub Actions via OIDC fica para depois. Os detalhes estão no [plano de deploy](../deploy-aws.md).
 
 ## Alternativas
 
 - **Vercel e Neon:** deploy mais simples, mas demonstra menos do que a vaga pede. É o plano B, e a aplicação Express não depende da AWS.
 - **ECS Fargate com Load Balancer:** melhor disponibilidade, com mais custo e configuração.
+- **Terraform:** melhor para equipes e mudanças frequentes, por guardar o estado e mostrar o plano. Com um único ambiente temporário, scripts repetíveis bastam.
 - **PostgreSQL na EC2:** mais barato, mas perde o banco gerenciado.
 - **Kubernetes:** complexidade sem justificativa nesta escala.
 
