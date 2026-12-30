@@ -37,6 +37,8 @@ npm run dev:web
 
 ## 3. Fazer uma compra (T2 a T4)
 
+O caminho mais rápido são os botões de avaliação, descritos no [README](../README.md#avaliação-rápida). Para fazer manualmente:
+
 1. Crie uma conta de cliente e adicione livros ao carrinho.
 2. Finalize o pedido e gere a cobrança Pix.
 3. Em outra janela, entre como administrador e abra o pedido.

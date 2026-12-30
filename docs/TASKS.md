@@ -7,7 +7,7 @@
 ## T0. Preparação (responsável: candidato)
 - [x] Conta AWS no plano Free
 - [x] Conta no gateway
-- [ ] T0.1 MFA no usuário root da AWS
+- [x] T0.1 MFA no usuário root da AWS
 - [x] T0.2 Repositório GitHub (privado; liberar acesso antes da entrega)
 - [ ] T0.3 Token do gateway no `.env` local (após T1.1)
 
@@ -41,6 +41,8 @@
 - [x] **T4.4** Meus pedidos e detalhe. *Aceite: o status atualiza sem recarregar.*
 - [x] **T4.5** Admin de livros e pedidos
 - [ ] **T4.6** Carregamento, vazio, erro, celular e teclado. Feito: estados, compra em 375 px e cadastro de livro por teclado. Falta: percorrer a compra só com teclado. *Aceite: compra completa em 375 px e só com teclado.*
+
+- [x] **T4.7** Contas de avaliação e acesso com um clique. *Aceite: o fluxo completo funciona sem digitar nada, e as contas não funcionam com `DEMO_MODE=false`.*
 
 ## T5. Qualidade e documentação
 - [ ] **T5.1** (escrita, aguardando a primeira execução no GitHub) CI com instalação, lint, tipos, testes e build. *Aceite: execução verde no GitHub.*

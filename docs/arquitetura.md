@@ -88,6 +88,7 @@ Prefixo `/api/v1`. Listagens são paginadas.
 | Público | `/api/docs`, `/api/openapi.json` (sem o prefixo) | Documentação OpenAPI |
 | Público | `GET /books`, `GET /books/:id` | Catálogo |
 | Público | `POST /auth/register`, `POST /auth/login` | Conta e sessão |
+| Público | `GET /auth/demo` | Contas de avaliação; lista vazia sem `DEMO_MODE` |
 | Cliente | `POST /auth/logout`, `GET /auth/me` | Sessão |
 | Cliente | `POST /orders` | Criar pedido; exige `Idempotency-Key` |
 | Cliente | `GET /orders`, `GET /orders/:id` | Histórico e detalhe, só dos próprios |

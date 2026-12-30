@@ -23,6 +23,23 @@ docker compose up -d --build --wait
 
 As migrações e o seed rodam automaticamente. O administrador usa `SEED_ADMIN_EMAIL` e `SEED_ADMIN_PASSWORD` do `.env`. O roteiro completo está no [passo a passo](docs/passo-a-passo.md).
 
+## Avaliação rápida
+
+Com `DEMO_MODE=true`, que é o valor do `.env.example`, dá para percorrer tudo só com cliques:
+
+1. Adicione um livro ao carrinho e abra o carrinho.
+2. Clique em **Entrar para finalizar** e em **Entrar como cliente**.
+3. Finalize o pedido e gere o Pix.
+4. Clique em **Continuar como admin** e simule a aprovação ou a recusa.
+5. Clique em **Ver como cliente** para conferir o resultado.
+
+| Perfil | E-mail | Senha |
+|---|---|---|
+| Cliente | `cliente@estante.test` | `demo-cliente-2026` |
+| Administrador | `admin-demo@estante.test` | `demo-admin-2026` |
+
+Essas senhas são públicas de propósito. Com `DEMO_MODE=false`, as contas não são criadas e o login delas é recusado.
+
 ## Testes
 
 ```bash
@@ -73,6 +90,7 @@ Para usar o gateway, defina `PAYMENT_PROVIDER=juntosefaz` e `GATEWAY_TOKEN` no `
 | `JWT_SECRET`, `WEBHOOK_SECRET` | Segredos com pelo menos 32 caracteres |
 | `PAYMENT_PROVIDER` | `fake` ou `juntosefaz` |
 | `GATEWAY_BASE_URL`, `GATEWAY_TOKEN`, `GATEWAY_TIMEOUT_MS` | Acesso ao gateway |
+| `DEMO_MODE` | Contas e botões de avaliação; use `false` com dados reais |
 | `SEED_ADMIN_EMAIL`, `SEED_ADMIN_PASSWORD` | Administrador inicial |
 | `NODE_ENV`, `PORT`, `LOG_LEVEL` | Execução; `production` exige HTTPS para o cookie de sessão |
 
