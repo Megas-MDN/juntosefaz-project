@@ -1,5 +1,5 @@
 import { randomUUID } from 'node:crypto';
-import { expect, test, type Page } from '@playwright/test';
+import { expect, test, type Locator, type Page } from '@playwright/test';
 
 // Exige a aplicação no ar com PAYMENT_PROVIDER=fake.
 async function login(page: Page, email: string, password: string) {
@@ -73,6 +73,52 @@ test('avaliador percorre todo o fluxo só com cliques', async ({ page }) => {
   await page.screenshot({ path: test.info().outputPath('login.png') });
   await page.getByRole('button', { name: 'Entrar como admin' }).click();
   await expect(page.getByRole('heading', { name: 'Todos os pedidos' })).toBeVisible();
+});
+
+/** Chega ao elemento só com Tab e confere que o foco está visível. */
+async function tabTo(page: Page, target: Locator) {
+  await expect(target).toBeVisible();
+  for (let i = 0; i < 80; i++) {
+    await page.keyboard.press('Tab');
+    if (await target.evaluate((el) => el === document.activeElement)) {
+      expect(await target.evaluate((el) => getComputedStyle(el).outlineStyle)).not.toBe('none');
+      return;
+    }
+  }
+  throw new Error(`Não alcançável pelo teclado: ${target}`);
+}
+
+test('compra completa em 375 px usando só o teclado', async ({ page }) => {
+  const press = async (target: Locator) => {
+    await tabTo(page, target);
+    await page.keyboard.press('Enter');
+  };
+  await page.setViewportSize({ width: 375, height: 760 });
+  await page.goto('/');
+  await tabTo(page, page.getByRole('link', { name: 'Pular para o conteúdo' }));
+  await page.keyboard.press('Enter');
+  await tabTo(page, page.getByLabel('Buscar por título ou autor'));
+  await page.keyboard.type('senhora');
+  await page.keyboard.press('Enter');
+  await press(page.getByRole('button', { name: 'Adicionar Senhora ao carrinho' }));
+  await press(page.getByRole('link', { name: /Carrinho/ }));
+  await tabTo(page, page.getByLabel('Quantidade de Senhora'));
+  await page.keyboard.press('ArrowDown');
+  await expect(page.getByLabel('Quantidade de Senhora')).toHaveValue('2');
+  await press(page.getByRole('link', { name: 'Entrar para finalizar' }));
+  await tabTo(page, page.getByLabel('E-mail'));
+  await page.keyboard.type('cliente@estante.test');
+  await tabTo(page, page.getByLabel('Senha'));
+  await page.keyboard.type('demo-cliente-2026');
+  await page.keyboard.press('Enter');
+  await press(page.getByRole('button', { name: 'Finalizar pedido' }));
+  await press(page.getByRole('button', { name: 'Pagar com Pix' }));
+  await expectNoOverflow(page);
+  await press(page.getByRole('button', { name: 'Continuar como admin' }));
+  await press(page.getByRole('button', { name: 'Simular aprovação' }));
+  await press(page.getByRole('button', { name: 'Ver como cliente' }));
+  await expect(page.getByText('Pagamento confirmado')).toBeVisible();
+  await expectNoOverflow(page);
 });
 
 test('admin cadastra livro pelo teclado', async ({ page }) => {
