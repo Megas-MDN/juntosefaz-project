@@ -53,6 +53,28 @@ test('cliente compra pelo celular e o admin confirma', async ({ page, browser },
   await expect(page.getByRole('link', { name: /Pedido [0-9a-f]{8}/ })).toHaveCount(1);
 });
 
+test('avaliador percorre todo o fluxo só com cliques', async ({ page }) => {
+  await page.goto('/');
+  await page.getByRole('button', { name: 'Adicionar Iracema ao carrinho' }).click();
+  await page.getByRole('link', { name: /Carrinho/ }).click();
+  await page.getByRole('link', { name: 'Entrar para finalizar' }).click();
+  await page.getByRole('button', { name: 'Entrar como cliente' }).click();
+  await page.getByRole('button', { name: 'Finalizar pedido' }).click();
+  await page.getByRole('button', { name: 'Pagar com Pix' }).click();
+  await page.getByRole('button', { name: 'Continuar como admin' }).click();
+  await page.getByRole('button', { name: 'Simular aprovação' }).click();
+  await expect(page.getByText('Pagamento aprovado no gateway')).toBeVisible();
+  await page.getByRole('button', { name: 'Ver como cliente' }).click();
+  await expect(page.getByText('Pagamento confirmado')).toBeVisible();
+  await expect(page.getByRole('link', { name: 'Admin: pedidos' })).toHaveCount(0);
+
+  await page.getByRole('button', { name: 'Sair' }).click();
+  await page.getByRole('link', { name: 'Entrar' }).click();
+  await page.screenshot({ path: test.info().outputPath('login.png') });
+  await page.getByRole('button', { name: 'Entrar como admin' }).click();
+  await expect(page.getByRole('heading', { name: 'Todos os pedidos' })).toBeVisible();
+});
+
 test('admin cadastra livro pelo teclado', async ({ page }) => {
   await page.goto('/entrar?next=/admin/livros');
   await login(page, process.env.SEED_ADMIN_EMAIL!, process.env.SEED_ADMIN_PASSWORD!);
