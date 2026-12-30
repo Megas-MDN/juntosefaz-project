@@ -1,0 +1,46 @@
+name: livraria
+
+x-logging: &logging
+  driver: awslogs
+  options:
+    awslogs-region: ${AWS_REGION}
+    awslogs-group: /livraria/prod
+    tag: "{{.Name}}"
+
+services:
+  migrate:
+    image: ${REGISTRY}/livraria-api:${TAG}
+    command: sh -c "node dist/db/migrate.js && node dist/db/seed.js"
+    env_file: .env
+    environment: &tls
+      NODE_EXTRA_CA_CERTS: /certs/rds.pem
+    volumes: &certs ["./rds.pem:/certs/rds.pem:ro"]
+    profiles: [tools]
+    logging: *logging
+
+  api:
+    image: ${REGISTRY}/livraria-api:${TAG}
+    env_file: .env
+    environment: *tls
+    volumes: *certs
+    healthcheck:
+      test: ["CMD", "wget", "-qO-", "http://127.0.0.1:3000/api/v1/health"]
+      interval: 5s
+      timeout: 3s
+      retries: 12
+    restart: unless-stopped
+    logging: *logging
+
+  web:
+    image: ${REGISTRY}/livraria-web:${TAG}
+    environment:
+      SITE_ADDRESS: ${SITE_ADDRESS}
+    ports: ["80:80", "443:443", "443:443/udp"]
+    volumes: ["caddy-data:/data"]
+    depends_on:
+      api: { condition: service_healthy }
+    restart: unless-stopped
+    logging: *logging
+
+volumes:
+  caddy-data:
