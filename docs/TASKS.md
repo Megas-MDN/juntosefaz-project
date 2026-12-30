@@ -8,7 +8,7 @@
 - [x] Conta AWS no plano Free
 - [x] Conta no gateway
 - [x] T0.1 MFA no usuário root da AWS
-- [x] T0.2 Repositório GitHub (privado; liberar acesso antes da entrega)
+- [x] T0.2 Repositório GitHub (público)
 - [ ] T0.3 Token do gateway no `.env` local (após T1.1)
 
 ## T1. Base
@@ -60,9 +60,9 @@
 - [ ] **T6.6** Remover a infraestrutura com `infra/aws/destroy.sh` após o processo seletivo
 
 ## T7. Entrega (responsável: candidato)
-- [ ] **T7.1** Conferir se há segredos no histórico do Git
+- [x] **T7.1** Conferir se há segredos no histórico do Git
 - [ ] **T7.2** Revisar e saber explicar ADRs, pagamento e idempotência
-- [ ] **T7.3** Completar a seção de uso de IA
+- [x] **T7.3** Completar a seção de uso de IA
 - [ ] **T7.4** Enviar o e-mail com assunto `Entrega do desafio técnico Sênior — Nome completo`
 
 ## Cobertura do desafio

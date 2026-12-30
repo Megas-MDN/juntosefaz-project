@@ -107,6 +107,25 @@ Para usar o gateway, defina `PAYMENT_PROVIDER=juntosefaz` e `GATEWAY_TOKEN` no `
 
 ## Uso de IA
 
-O Claude Code (Anthropic) foi usado no levantamento de requisitos, no planejamento, na redação da documentação e na escrita do código e dos testes.
+A ferramenta usada foi o Claude Code, da Anthropic, em todas as etapas.
 
-A validação automática incluiu lint, tipos, testes de integração com PostgreSQL real, E2E no navegador e verificação do webhook na aplicação em execução.
+| Etapa | Uso da IA |
+|---|---|
+| Requisitos e planejamento | Leitura do desafio e da documentação do gateway, comparação de alternativas, tarefas e ADRs |
+| Implementação | Escrita do código da API, da interface e das migrações |
+| Testes | Escrita e execução dos testes de integração e E2E |
+| Infraestrutura | Docker, CI, scripts da AWS e publicação da demonstração |
+| Documentação | Redação do README, dos guias e da especificação OpenAPI |
+
+O autor definiu o domínio da aplicação, o escopo do desafio, o uso da AWS, o domínio próprio e o acesso rápido para avaliação, e aprovou o plano antes da implementação.
+
+**Validação do resultado:**
+
+- lint, verificação de tipos e build;
+- testes de integração com PostgreSQL real, incluindo concorrência, timeout e notificações inválidas;
+- testes E2E no navegador, na aplicação local e na demonstração publicada;
+- instalação a partir de um clone limpo, seguindo este README;
+- verificação de HTTPS, portas expostas, logs e rollback na AWS;
+- busca por segredos no histórico do Git.
+
+O adaptador do gateway foi validado apenas contra um servidor que reproduz a documentação, como indicado nas limitações.
