@@ -1,6 +1,7 @@
 import { hash } from '@node-rs/argon2';
 import { credentialsSchema } from '@livraria/shared';
 import { count } from 'drizzle-orm';
+import { DEMO_ACCOUNTS } from '../demo.js';
 import { createDb } from './client.js';
 import { books, users } from './schema.js';
 
@@ -20,7 +21,7 @@ const catalog = [
   ['Lucíola', 'José de Alencar', 2690, 'O romance entre Paulo e a cortesã Lúcia.'],
 ] as const;
 
-const { DATABASE_URL, SEED_ADMIN_EMAIL, SEED_ADMIN_PASSWORD } = process.env;
+const { DATABASE_URL, SEED_ADMIN_EMAIL, SEED_ADMIN_PASSWORD, DEMO_MODE } = process.env;
 if (!DATABASE_URL) throw new Error('DATABASE_URL não definida');
 const admin = credentialsSchema.parse({ email: SEED_ADMIN_EMAIL, password: SEED_ADMIN_PASSWORD });
 
@@ -30,6 +31,15 @@ try {
     .insert(users)
     .values({ email: admin.email, passwordHash: await hash(admin.password), role: 'admin' })
     .onConflictDoNothing();
+  if (DEMO_MODE === 'true') {
+    for (const { email, password, role } of DEMO_ACCOUNTS) {
+      const passwordHash = await hash(password);
+      await db
+        .insert(users)
+        .values({ email, passwordHash, role })
+        .onConflictDoUpdate({ target: users.email, set: { passwordHash, role } });
+    }
+  }
   const [existing] = await db.select({ total: count() }).from(books);
   if (!existing?.total) {
     await db.insert(books).values(

@@ -22,14 +22,14 @@ import { webhookRoutes } from './modules/webhooks/routes.js';
 import { openapi } from './openapi.js';
 
 interface Deps {
-  config: Pick<Config, 'NODE_ENV' | 'APP_ORIGIN' | 'JWT_SECRET' | 'WEBHOOK_SECRET'>;
+  config: Pick<Config, 'NODE_ENV' | 'APP_ORIGIN' | 'JWT_SECRET' | 'WEBHOOK_SECRET' | 'DEMO_MODE'>;
   db: Db;
   logger: Logger;
   provider: PaymentProvider;
 }
 
 export function createApp({ config, db, logger, provider }: Deps) {
-  const auth = createAuthService(db, config.JWT_SECRET);
+  const auth = createAuthService(db, config.JWT_SECRET, config.DEMO_MODE);
   const books = createBookService(db);
   const payments = createPaymentService(db, provider);
   const orders = createOrderService(db, books);
@@ -54,7 +54,7 @@ export function createApp({ config, db, logger, provider }: Deps) {
   api.use('/webhooks', webhookRoutes(payments, config.WEBHOOK_SECRET));
 
   api.use(express.json({ limit: '32kb' }), cookieParser(), checkOrigin(config.APP_ORIGIN), authenticate(auth));
-  api.use('/auth', authRoutes(auth, config.NODE_ENV === 'production'));
+  api.use('/auth', authRoutes(auth, config.NODE_ENV === 'production', config.DEMO_MODE));
   api.use('/books', bookRoutes(books));
   api.use('/orders', requireRole(), orderRoutes(orders, payments));
   api.use('/admin', requireRole('admin'));

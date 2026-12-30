@@ -42,7 +42,7 @@ export class StubProvider implements PaymentProvider {
 }
 
 /** Sobe a API contra um banco PostgreSQL exclusivo do arquivo de teste. */
-export async function setup() {
+export async function setup({ demoMode = false } = {}) {
   const name = `test_${randomUUID().replaceAll('-', '')}`;
   await admin(`CREATE DATABASE ${name}`);
   const url = new URL(ADMIN_URL);
@@ -52,7 +52,7 @@ export async function setup() {
   const provider = new StubProvider();
   const logs: string[] = [];
   const app = createApp({
-    config: { NODE_ENV: 'test', APP_ORIGIN: ORIGIN, JWT_SECRET: 'j'.repeat(32), WEBHOOK_SECRET },
+    config: { NODE_ENV: 'test', APP_ORIGIN: ORIGIN, JWT_SECRET: 'j'.repeat(32), WEBHOOK_SECRET, DEMO_MODE: demoMode },
     db,
     logger: createLogger('info', { write: (line: string) => void logs.push(line) }),
     provider,

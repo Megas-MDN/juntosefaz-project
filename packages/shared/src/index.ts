@@ -65,6 +65,8 @@ export type CreateOrderInput = z.infer<typeof createOrderSchema>;
 export type WebhookPayload = z.infer<typeof webhookSchema>;
 
 export interface User { id: string; email: string; role: Role }
+/** Conta pública de avaliação, exposta só em modo de demonstração. */
+export interface DemoAccount { role: Role; email: string; password: string }
 export interface Book {
   id: string; title: string; author: string; description: string;
   priceCents: number; coverUrl: string | null; active: boolean;

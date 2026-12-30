@@ -10,6 +10,7 @@ const schema = z
     JWT_SECRET: z.string().min(32),
     WEBHOOK_SECRET: z.string().min(32),
     PAYMENT_PROVIDER: z.enum(['fake', 'juntosefaz']).default('fake'),
+    DEMO_MODE: z.enum(['true', 'false']).default('false').transform((v) => v === 'true'),
     GATEWAY_BASE_URL: z.url().default('https://www.juntosefaz.com.br/gateway/api/v1'),
     GATEWAY_TOKEN: z.string().default(''),
     GATEWAY_TIMEOUT_MS: z.coerce.number().int().min(100).max(30_000).default(8000),

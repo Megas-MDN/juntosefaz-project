@@ -1,11 +1,12 @@
 import { credentialsSchema } from '@livraria/shared';
 import { Router, type CookieOptions } from 'express';
 import { rateLimit } from 'express-rate-limit';
+import { DEMO_ACCOUNTS } from '../../demo.js';
 import { AppError } from '../../lib/errors.js';
 import { currentUser, SESSION_COOKIE } from './middleware.js';
 import { SESSION_SECONDS, type AuthService } from './service.js';
 
-export function authRoutes(auth: AuthService, secureCookie: boolean) {
+export function authRoutes(auth: AuthService, secureCookie: boolean, demoMode: boolean) {
   const router = Router();
   const cookie: CookieOptions = { httpOnly: true, sameSite: 'lax', secure: secureCookie, path: '/' };
   const limiter = rateLimit({
@@ -32,6 +33,9 @@ export function authRoutes(auth: AuthService, secureCookie: boolean) {
   });
   router.post('/logout', (_req, res) => {
     res.clearCookie(SESSION_COOKIE, cookie).status(204).end();
+  });
+  router.get('/demo', (_req, res) => {
+    res.json(demoMode ? DEMO_ACCOUNTS : []);
   });
   router.get('/me', (req, res) => {
     res.json(currentUser(req));

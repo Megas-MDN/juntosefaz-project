@@ -61,6 +61,7 @@ export const openapi = {
     '/auth/register': { post: op({ tag: 'Sessão', summary: 'Criar conta', body: credentialsSchema, ok: { 201: ref('User') }, errors: [400, 409, 429] }) },
     '/auth/login': { post: op({ tag: 'Sessão', summary: 'Entrar', body: credentialsSchema, ok: { 200: ref('User') }, errors: [400, 401, 429] }) },
     '/auth/logout': { post: op({ tag: 'Sessão', summary: 'Sair', ok: { 204: null } }) },
+    '/auth/demo': { get: op({ tag: 'Sessão', summary: 'Contas de avaliação (vazio sem DEMO_MODE)', ok: { 200: { type: 'array', items: object({ role: str, email: str, password: str }) } } }) },
     '/auth/me': { get: op({ tag: 'Sessão', summary: 'Usuário atual', auth: true, ok: { 200: ref('User') }, errors: [401] }) },
     '/books': { get: op({ tag: 'Livros', summary: 'Listar catálogo', parameters: query(bookQuerySchema), ok: { 200: page('Book') }, errors: [400] }) },
     '/books/{id}': { get: op({ tag: 'Livros', summary: 'Consultar livro', parameters: [idParam], ok: { 200: ref('Book') }, errors: [400, 404] }) },

@@ -4,11 +4,12 @@ import { eq } from 'drizzle-orm';
 import jwt from 'jsonwebtoken';
 import type { Db } from '../../db/client.js';
 import { users } from '../../db/schema.js';
+import { isDemoEmail } from '../../demo.js';
 import { AppError, conflict } from '../../lib/errors.js';
 
 export const SESSION_SECONDS = 2 * 60 * 60;
 
-export function createAuthService(db: Db, secret: string) {
+export function createAuthService(db: Db, secret: string, demoMode: boolean) {
   // Usado quando o e-mail não existe, para o tempo de resposta não revelar isso.
   const dummyHash = hash('senha-inexistente');
   const publicUser = (u: { id: string; email: string; role: Role }): User => ({ id: u.id, email: u.email, role: u.role });
@@ -27,7 +28,9 @@ export function createAuthService(db: Db, secret: string) {
     async login(email: string, password: string): Promise<User> {
       const [user] = await db.select().from(users).where(eq(users.email, email));
       const valid = await verify(user?.passwordHash ?? (await dummyHash), password);
-      if (!user || !valid) throw new AppError(401, 'invalid_credentials', 'E-mail ou senha incorretos');
+      // Desligar o modo de demonstração bloqueia as contas mesmo que ainda existam no banco.
+      const blocked = !demoMode && isDemoEmail(email);
+      if (!user || !valid || blocked) throw new AppError(401, 'invalid_credentials', 'E-mail ou senha incorretos');
       return publicUser(user);
     },
 

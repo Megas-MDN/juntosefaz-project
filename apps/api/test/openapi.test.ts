@@ -18,7 +18,7 @@ it('toda rota documentada existe na API', async () => {
       checked++;
     }
   }
-  expect(checked).toBe(19);
+  expect(checked).toBe(20);
 });
 
 it('publica a especificação e a interface', async () => {
