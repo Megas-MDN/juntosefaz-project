@@ -1,7 +1,5 @@
 # Passo a passo
 
-> Os comandos `npm run` abaixo são o contrato que a implementação deve cumprir. Eles passam a funcionar conforme as [tarefas](TASKS.md) indicadas forem concluídas.
-
 ## 1. Preparar o ambiente (T1)
 
 Requisitos: Git, Node.js 24 e Docker com Compose.
@@ -19,13 +17,23 @@ Preencha também `SEED_ADMIN_PASSWORD`. Mantenha `PAYMENT_PROVIDER=fake` para tr
 ## 2. Subir a aplicação (T1)
 
 ```bash
-docker compose up -d --build
-npm run db:migrate
-npm run db:seed
+docker compose up -d --build --wait
 curl http://localhost:3000/api/v1/health
 ```
 
-A interface fica em `http://localhost:5173`.
+O Compose sobe o banco, aplica as migrações, executa o seed e só então inicia a API e o site.
+
+- Site: `http://localhost:5173`
+- Documentação da API: `http://localhost:5173/api/docs`
+
+Para desenvolver com recarga automática, pare os contêineres `api` e `web` e use dois terminais:
+
+```bash
+docker compose stop api web
+npm run db:migrate && npm run db:seed
+npm run dev:api
+npm run dev:web
+```
 
 ## 3. Fazer uma compra (T2 a T4)
 
@@ -37,7 +45,7 @@ A interface fica em `http://localhost:5173`.
 
 ## 4. Usar o gateway de staging (T3.6)
 
-1. Copie o token da sua conta em <https://www.juntosefaz.com.br/gateway/conta>.
+1. Obtenha o token em <https://www.juntosefaz.com.br/gateway/conta>. Em 30/12/2026, a liberação exigia um pagamento de R$ 8,90.
 2. No `.env`, preencha `GATEWAY_TOKEN` e use `PAYMENT_PROVIDER=juntosefaz`.
 3. Recrie a API com `docker compose up -d api` e repita a compra.
 
@@ -61,7 +69,7 @@ npm run test:e2e
 npm run build
 ```
 
-Os testes usam PostgreSQL real e o gateway falso, então não dependem da internet nem do token.
+`npm test` exige o PostgreSQL do Compose no ar e cria um banco temporário por arquivo de teste. O E2E exige a aplicação completa no ar e, na primeira vez, `npx playwright install chromium`. Ele cria contas, pedidos e um livro oculto no banco local. Nenhum teste usa o gateway real.
 
 ## 7. Publicar e entregar (T6 e T7)
 

@@ -35,4 +35,5 @@ A API pode consultar o gateway para diagnóstico, mas um `pending` consultado nu
 
 - O fluxo passa pelo gateway sem confiar no navegador.
 - A aprovação é uma simulação, não uma liquidação financeira, e isso fica explícito na interface.
+- A liberação do token exigia um pagamento de R$ 8,90 em 30/12/2026. O adaptador foi escrito e testado contra um servidor local que reproduz a documentação, mas **ainda não foi exercitado no sandbox real**. O padrão é um provedor falso, identificado na interface.
 - Um provedor real exigiria outro adaptador, consulta confiável e conciliação.

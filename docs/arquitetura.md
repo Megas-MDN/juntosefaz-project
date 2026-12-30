@@ -76,7 +76,7 @@ stateDiagram-v2
   }
 ```
 
-São ativas as cobranças `creating`, `pending`, `unknown` e `approved`. Toda mudança passa por uma única função, que bloqueia o pedido e a cobrança, valida a transição e grava o histórico na mesma transação.
+São ativas as cobranças `creating`, `pending`, `unknown` e `approved`. Toda mudança de cobrança passa por uma única função, que bloqueia o pedido e a cobrança, valida a transição e grava o histórico na mesma transação.
 
 ## API
 
@@ -85,6 +85,7 @@ Prefixo `/api/v1`. Listagens são paginadas.
 | Acesso | Rota | Função |
 |---|---|---|
 | Público | `GET /health` | Saúde da API e do banco |
+| Público | `/api/docs`, `/api/openapi.json` (sem o prefixo) | Documentação OpenAPI |
 | Público | `GET /books`, `GET /books/:id` | Catálogo |
 | Público | `POST /auth/register`, `POST /auth/login` | Conta e sessão |
 | Cliente | `POST /auth/logout`, `GET /auth/me` | Sessão |
