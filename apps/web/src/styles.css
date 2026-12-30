@@ -67,6 +67,9 @@ input[type='checkbox'] { min-height: 0; width: 1.2rem; height: 1.2rem; }
 .panel.form > * + * { margin-top: 0; }
 .panel.form { margin-bottom: 1.5rem; }
 .narrow { max-width: 26rem; margin-inline: auto; }
+
+.demo { margin-bottom: 1.25rem; border-color: var(--brand); }
+.demo .actions > * { flex: 1 1 10rem; }
 .total { font-size: 1.35rem; }
 .lines { margin-block: .5rem 1.75rem; }
 .lines li { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem 1rem; padding-block: .85rem; border-bottom: 1px solid var(--line); }

@@ -3,9 +3,12 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useState } from 'react';
 import { Link, useParams } from 'react-router';
 import { api } from '../api';
+import { useDemo } from '../demo';
 import { ErrorBox, formatDate, formatMoney, Loading, OrderBadge, orderLabel, PaymentBadge, useTitle } from '../ui';
 
-function PixCode({ code }: { code: string }) {
+function PixCode({ code, orderId }: { code: string; orderId: string }) {
+  const demo = useDemo();
+  const admin = demo.find('admin');
   const [message, setMessage] = useState('');
   const copy = () =>
     navigator.clipboard.writeText(code).then(() => setMessage('Código copiado'), () => setMessage('Selecione e copie o código'));
@@ -15,6 +18,13 @@ function PixCode({ code }: { code: string }) {
       <button type="button" className="secondary" onClick={() => void copy()}>Copiar código</button>
       <span className="muted" role="status">{message}</span>
       <p className="alert info">Este Pix é simulado e não pode ser pago. Um administrador confirma o pagamento no painel, e esta página atualiza sozinha.</p>
+      {demo.login.error && <ErrorBox error={demo.login.error} />}
+      {admin && (
+        <button
+          type="button" className="wide" disabled={demo.login.isPending}
+          onClick={() => demo.login.mutate({ account: admin, to: `/admin/pedidos/${orderId}` })}
+        >Continuar como admin</button>
+      )}
     </>
   );
 }
@@ -33,7 +43,7 @@ function CustomerPayment({ order, payment, refresh }: { order: OrderDetail; paym
       </button>
     </>
   );
-  if (payment?.status === 'pending' && payment.pixCode) return <PixCode code={payment.pixCode} />;
+  if (payment?.status === 'pending' && payment.pixCode) return <PixCode code={payment.pixCode} orderId={order.id} />;
   if (payment?.status === 'unknown' || payment?.status === 'creating') {
     return <p className="alert info" role="status">Não recebemos a resposta do gateway. Estamos verificando para não cobrar duas vezes.</p>;
   }
@@ -41,6 +51,22 @@ function CustomerPayment({ order, payment, refresh }: { order: OrderDetail; paym
     return <><p className="alert error" role="status">{payment.status === 'declined' ? 'O pagamento foi recusado.' : 'Não foi possível gerar a cobrança.'} Você pode tentar de novo.</p>{button('Tentar novamente')}</>;
   }
   return <><p>Gere o código para pagar com Pix.</p>{button('Pagar com Pix')}</>;
+}
+
+/** Volta ao pedido como cliente, só quando ele é da conta de avaliação. */
+function BackToCustomer({ order }: { order: OrderDetail }) {
+  const demo = useDemo();
+  const customer = demo.find('customer');
+  if (!customer || customer.email !== order.customerEmail) return null;
+  return (
+    <>
+      {demo.login.error && <ErrorBox error={demo.login.error} />}
+      <button
+        type="button" className="secondary wide" disabled={demo.login.isPending}
+        onClick={() => demo.login.mutate({ account: customer, to: `/pedidos/${order.id}` })}
+      >Ver como cliente</button>
+    </>
+  );
 }
 
 function AdminPayment({ payment, refresh }: { payment?: Payment; refresh: () => Promise<void> }) {
@@ -123,7 +149,7 @@ export function OrderPage({ admin = false }: { admin?: boolean }) {
           <h2>Pagamento</h2>
           <p className="row"><span>Total</span><strong className="total">{formatMoney(order.totalCents)}</strong></p>
           {admin
-            ? <AdminPayment payment={payment} refresh={refresh} />
+            ? <><AdminPayment payment={payment} refresh={refresh} /><BackToCustomer order={order} /></>
             : <CustomerPayment order={order} payment={payment} refresh={refresh} />}
         </aside>
       </div>
