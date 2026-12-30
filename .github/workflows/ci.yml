@@ -1,0 +1,52 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  qualidade:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    services:
+      postgres:
+        image: postgres:18-alpine
+        env:
+          POSTGRES_USER: livraria
+          POSTGRES_PASSWORD: livraria
+        ports: ["5432:5432"]
+        options: >-
+          --health-cmd "pg_isready -U livraria" --health-interval 2s --health-timeout 3s --health-retries 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 24, cache: npm }
+      - run: npm ci
+      - run: npm run lint
+      - run: npm run typecheck
+      - run: npm test
+      - run: npm run build
+
+  e2e:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 24, cache: npm }
+      - run: npm ci
+      - name: Gerar .env descartável
+        run: |
+          cp .env.example .env
+          for name in JWT_SECRET WEBHOOK_SECRET SEED_ADMIN_PASSWORD; do
+            sed -i "s|^$name=.*|$name=$(openssl rand -hex 32)|" .env
+          done
+      - run: docker compose up -d --build --wait
+      - run: npx playwright install --with-deps chromium
+      - run: npm run test:e2e
+      - if: failure()
+        run: docker compose logs --no-color
