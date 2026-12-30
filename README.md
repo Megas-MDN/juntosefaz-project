@@ -4,6 +4,8 @@ Livraria web com catálogo, carrinho, pedidos e checkout Pix em ambiente de test
 
 > **Os pagamentos são simulados.** O padrão é um gateway falso local. O adaptador da Juntos Se Faz está implementado e testado contra um servidor que reproduz a documentação pública, mas **não foi validado no sandbox real**, porque a liberação do token exige pagamento.
 
+**Demonstração:** <https://18-119-234-131.sslip.io> (temporária, na AWS). Siga a [avaliação rápida](#avaliação-rápida). A documentação da API está em <https://18-119-234-131.sslip.io/api/docs/>.
+
 ## Como executar
 
 Requisitos: Docker com Compose, Node.js 24 e Git.
@@ -61,7 +63,7 @@ npm run test:e2e                  # exige a aplicação no ar
 
 ## Stack e arquitetura
 
-React, Vite, TanStack Query, Node.js, Express, TypeScript, PostgreSQL, Drizzle, Zod, Vitest, Playwright, Docker Compose, Caddy e GitHub Actions.
+React, Vite, TanStack Query, Node.js, Express, TypeScript, PostgreSQL, Drizzle, Zod, Vitest, Playwright, Docker Compose, Caddy, GitHub Actions e AWS (EC2, RDS, ECR, Systems Manager e CloudWatch).
 
 É um monólito modular: rota, serviço e banco separados por domínio, com o gateway atrás da interface `PaymentProvider`.
 
@@ -69,7 +71,7 @@ React, Vite, TanStack Query, Node.js, Express, TypeScript, PostgreSQL, Drizzle, 
 |---|---|
 | [Arquitetura](docs/arquitetura.md) | Componentes, modelo de dados, estados, API e fluxos |
 | [ADRs](docs/adr/README.md) | Decisões, alternativas e consequências |
-| [Deploy na AWS](docs/deploy-aws.md) | Plano de implantação, segredos e rollback |
+| [Deploy na AWS](docs/deploy-aws.md) | Infraestrutura, publicação, segredos e rollback |
 | [Tarefas](docs/TASKS.md) | O que está pronto e o que falta |
 
 ## Integração de pagamento
@@ -101,7 +103,7 @@ Para usar o gateway, defina `PAYMENT_PROVIDER=juntosefaz` e `GATEWAY_TOKEN` no `
 - Cobranças incertas exigem ação de um administrador.
 - O limite de tentativas de login fica na memória e não é compartilhado entre instâncias.
 - Estoque, frete, cartão, estorno, cancelamento pelo cliente e recuperação de senha estão fora desta versão.
-- O deploy na AWS está planejado, não executado.
+- A demonstração na AWS usa uma única EC2 e é publicada por script, ainda sem deploy automático pelo GitHub Actions.
 
 ## Uso de IA
 

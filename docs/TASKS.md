@@ -52,11 +52,12 @@
 - [x] **T5.5** Revisão dos ADRs contra o código
 
 ## T6. AWS
-- [ ] **T6.1** Rede, permissões, ECR e segredos
-- [ ] **T6.2** RDS privado e EC2
-- [ ] **T6.3** HTTPS, migrações e primeira publicação. *Aceite: compra completa na URL pública.*
-- [ ] **T6.4** Deploy pelo GitHub Actions. *Aceite: sem chave AWS permanente no GitHub.*
-- [ ] **T6.5** Logs, alarme e teste de rollback
+- [x] **T6.1** Rede, permissões, ECR e segredos
+- [x] **T6.2** RDS privado e EC2
+- [x] **T6.3** HTTPS, migrações e primeira publicação. *Aceite: compra completa na URL pública.*
+- [ ] **T6.4** Deploy pelo GitHub Actions. Adiado: a publicação usa `infra/aws/deploy.sh`. *Aceite: sem chave AWS permanente no GitHub.*
+- [x] **T6.5** Logs, alarme e teste de rollback
+- [ ] **T6.6** Remover a infraestrutura com `infra/aws/destroy.sh` após o processo seletivo
 
 ## T7. Entrega (responsável: candidato)
 - [ ] **T7.1** Conferir se há segredos no histórico do Git
