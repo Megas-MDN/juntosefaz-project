@@ -4,7 +4,7 @@ Livraria web com catálogo, carrinho, pedidos e checkout Pix em ambiente de test
 
 > **Os pagamentos são simulados.** O padrão é um gateway falso local. O adaptador da Juntos Se Faz está implementado e testado contra um servidor que reproduz a documentação pública, mas **não foi validado no sandbox real**, porque a liberação do token exige pagamento.
 
-**Demonstração:** <https://18-119-234-131.sslip.io> (temporária, na AWS). Siga a [avaliação rápida](#avaliação-rápida). A documentação da API está em <https://18-119-234-131.sslip.io/api/docs/>.
+**Demonstração:** <https://livraria.megas.uno> (temporária, na AWS). Siga a [avaliação rápida](#avaliação-rápida). A documentação da API está em <https://livraria.megas.uno/api/docs/>.
 
 ## Como executar
 

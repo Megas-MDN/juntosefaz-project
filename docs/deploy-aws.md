@@ -1,5 +1,7 @@
 # Deploy na AWS
 
+**Em produção:** <https://livraria.megas.uno>. DNS na Cloudflare, HTTPS emitido pelo Caddy.
+
 A infraestrutura é criada por scripts com a AWS CLI, em [infra/aws](../infra/aws), na região `us-east-2`.
 
 | Script | Função |
@@ -46,7 +48,7 @@ O script gera os segredos e nunca os exibe. O endereço inicial é `<ip-com-hife
 
 ```bash
 aws ssm put-parameter --profile livraria --region us-east-2 --overwrite \
-  --name /livraria/prod/SITE_ADDRESS --type String --value livraria.exemplo.com
+  --name /livraria/prod/SITE_ADDRESS --type String --value livraria.megas.uno
 infra/aws/deploy.sh
 ```
 
@@ -72,7 +74,7 @@ O RDS mantém backup automático de 1 dia. Antes de um uso real, aumente a reten
 ## Riscos
 
 - Uma única EC2 é um ponto único de falha.
-- O `sslip.io` é um serviço de terceiros. Um domínio próprio remove essa dependência.
+- O `sslip.io`, usado só no endereço inicial e no redirecionamento, é um serviço de terceiros.
 - Com `DEMO_MODE=true`, qualquer visitante pode agir como administrador.
 - A conta fecha ao fim do plano Free ou dos créditos.
 
